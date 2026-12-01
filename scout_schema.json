@@ -1,0 +1,111 @@
+{
+  "schema": 4,
+  "field_separator": "|",
+  "section_separator": "/",
+  "generic_fields": [
+    {
+      "name": "schemaVersion",
+      "marker": "A",
+      "type": "integer"
+    },
+    {
+      "name": "teamNumber",
+      "marker": "B",
+      "type": "integer"
+    },
+    {
+      "name": "matchNumber",
+      "marker": "C",
+      "type": "integer"
+    },
+    {
+      "name": "scoutName",
+      "marker": "D",
+      "type": "integer"
+    },
+    {
+      "name": "compressionType",
+      "marker": "E",
+      "type": "string"
+    }
+  ],
+  "objective_fields": [
+    {
+      "name": "shotBalls",
+      "type": "integer",
+      "marker": "Q"
+    },
+    {
+      "name": "passedBalls",
+      "marker": "W",
+      "type": "integer"
+    },
+    {
+      "name": "minorPens",
+      "marker": "E",
+      "type": "integer"
+    },
+    {
+      "name": "majorPens",
+      "marker": "R",
+      "type": "integer"
+    },
+    {
+      "name": "endHang",
+      "marker": "T",
+      "type": "integer"
+    },
+    {
+      "name": "autoHang",
+      "marker": "Y",
+      "type": "boolean"
+    },
+    {
+      "name": "incapacitatedTime",
+      "marker": "U",
+      "type": "integer"
+    }
+  ],
+  "subjective_fields": [
+    {
+      "name": "teamNotes",
+      "marker": "M",
+      "type": "string"
+    },
+    {
+      "name": "matchNotes",
+      "marker": "N",
+      "type": "string"
+    },
+    {
+      "name": "agility",
+      "marker": "B",
+      "type": "integer"
+    },
+    {
+      "name": "fieldAwareness",
+      "marker": "V",
+      "type": "integer"
+    },
+    {
+      "name": "defense",
+      "marker": "C",
+      "type": "integer"
+    },
+    {
+      "name": "reliability",
+      "marker": "X",
+      "type": "integer"
+    },
+    {
+      "name": "deadRobot",
+      "marker": "Z",
+      "type": "boolean"
+    },
+    {
+      "name": "defendedOn",
+      "marker": "L",
+      "type": "boolean"
+    }
+  ]
+}

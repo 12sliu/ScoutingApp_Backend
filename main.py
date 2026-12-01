@@ -1,7 +1,13 @@
-print("Ready. Scan a QR code...")
+from QR.input_qr import get_qr, multiple_qr_decompress
+from util import schema_load
+
 
 def run():
+    SCHEMA = schema_load()
+
     while True:
-        scanned_data = input()
-        if scanned_data.strip():
-            print("QR code contents:", scanned_data)
+        print("Ready. Scan a QR code...")
+        inputQR = get_qr()
+        print(multiple_qr_decompress(inputQR, SCHEMA))
+
+run()
