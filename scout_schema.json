@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "field_separator": "|",
   "section_separator": "/",
   "generic_fields": [
@@ -21,7 +21,7 @@
     {
       "name": "scoutName",
       "marker": "D",
-      "type": "integer"
+      "type": "string"
     },
     {
       "name": "compressionType",
@@ -63,7 +63,7 @@
     {
       "name": "incapacitatedTime",
       "marker": "U",
-      "type": "integer"
+      "type": "float"
     }
   ],
   "subjective_fields": [

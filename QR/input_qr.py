@@ -8,7 +8,7 @@ from QR.compressors.NormalQRDecompressor import NormalQRDecompressor
 
 def get_qr() -> list:
     qr_codes = []
-    scanned_data = (sys.stdin.read()) # used because input() terminates on enter
+    scanned_data = input() # used because input() terminates on enter
     # stdin.read() terminates on ctrl+D, so multiple QRs can be uploaded
     for qr in scanned_data.strip().split("\n"):
         if not qr:
@@ -42,7 +42,7 @@ def multiple_qr_decompress(qr_codes, schema):
         # else:
         #     raise Exception # FAAH
 
-        return compressor.decompress(string), string.split(schema["field_separator"])[5]
+        return compressor.decompress(string), split_string[0].split(schema["field_separator"])[5]
 
     for code in qr_codes:
         decompressed_whole_qr = individual_qr_decompress(code)

@@ -4,7 +4,7 @@ class NormalQRDecompressor:
     SUBJECTIVE_FIELDS = "subjective_fields"
 
     """
-    Decompresses a QR string of form <generic_fields><section_separator><objective/subjectivefields>.
+    Decompresses a QR string of form <generic_fields> <section_separator> <objective/subjectivefields>.
     Returns dictionary with key as field name and value as decompressed data.
     """
 
@@ -63,7 +63,15 @@ class NormalQRDecompressor:
 
             match field["type"]:
                 case "integer":
+                    if not value.isdigit():
+                        raise ValueError(f"Value {value!r} should be integer")
                     output[name] = int(value)
+                case "float":
+                    try:
+                        float(value)
+                    except ValueError:
+                        raise ValueError(f"Value {value!r} should be float")
+                    output[name] = float(value)
                 case "boolean":
                     if value not in ("0", "1"):
                         raise ValueError(f"{name!r} must be encoded as 0 or 1")
