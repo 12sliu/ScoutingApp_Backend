@@ -48,14 +48,11 @@ class NormalQRDecompressor:
     def _decode_fields(section : str, fields : dict, separator: str):
         fields_by_marker = {field["marker"]: field for field in fields}
         output = {}
-
         for token in section.split(separator):
             marker, value = token[:1], token[1:]
             if marker not in fields_by_marker:
-                # !r makes it print as repr, so "test" instead of just test
-                # helps spot empty strings
+                # !r makes it print as repr, so "test" instead of just test - helps spot empty strings
                 raise ValueError(f"Unknown field marker {marker!r}")
-
             field = fields_by_marker[marker]
             name = field["name"]
             if name in output:

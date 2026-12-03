@@ -13,7 +13,3 @@ class HuffmanQRDecompressor(BaseQRDecompressor):
 
     def huffman_decompress(self, qr_string):
         pass
-
-
-
-test = HuffmanQRDecompressor()

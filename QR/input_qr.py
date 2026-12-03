@@ -2,14 +2,16 @@ import sys
 from datetime import time
 
 from QR.compressors.BaseQRDecompressor import BaseQRDecompressor
-from QR.compressors.HuffmanQRDecompressor import HuffmanQRDecompressor
+# from QR.compressors.HuffmanQRDecompressor import HuffmanQRDecompressor
 from QR.compressors.NormalQRDecompressor import NormalQRDecompressor
 
 
 def get_qr() -> list:
     qr_codes = []
-    scanned_data = input() # used because input() terminates on enter
+    scanned_data = input()
+    # input() terminates on enter
     # stdin.read() terminates on ctrl+D, so multiple QRs can be uploaded
+    # but on testing, stdin.read() was less intuitive to use.
     for qr in scanned_data.strip().split("\n"):
         if not qr:
             continue
@@ -21,27 +23,27 @@ def get_qr() -> list:
         # time.sleep(1)
     return qr_codes
 
+"""
+Can decompress a list of QR strings. Needs schema fed in!
+"""
 def multiple_qr_decompress(qr_codes, schema):
 
     # two arrays to separate objective from subjective
     output = {"obj" : [], "sub" : []}
 
+    """
+    Sets up the compressor - done individually as compression types may vary for each string.
+    """
     def individual_qr_decompress(string):
-
         split_string = string.split(schema["section_separator"])
-
         compressor : BaseQRDecompressor
-        compressorTypeIndicator = string.split(schema["field_separator"])[4][1]
-
         compressor = NormalQRDecompressor(schema)
-
         # if compressorTypeIndicator == "N":
         #     compressor = NormalQRDecompressor(schema)
         # elif compressorTypeIndicator == "H":
         #     compressor = HuffmanQRDecompressor(schema)
         # else:
         #     raise Exception # FAAH
-
         return compressor.decompress(string), split_string[0].split(schema["field_separator"])[5]
 
     for code in qr_codes:
