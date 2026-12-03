@@ -39,14 +39,30 @@ class HuffmanQRDecompressor(BaseQRDecompressor):
         bit_string = self.convert_b64_to_bits(int(num_bits), b64_string)
         original_string = self.convert_bits_to_string(codebook, bit_string)
 
+        print(generic_data +
+                          schema["section_separator"] +
+                          original_string)
+
         return self.decompressor.decompress(generic_data +
                           schema["section_separator"] +
                           original_string
                           )
 
     @staticmethod
-    def reconstruct_codebook(codebook_string : str) -> dict[str, str]:
-        pass
+    def reconstruct_codebook(codebook_string : str, field_separator: str) -> dict[str, str]:
+        ans = {}
+        code = 0
+        cb_array : list[str] = codebook_string.split(field_separator)
+        for i, charbit in enumerate(cb_array):
+            char, bitlength = charbit[0], int(charbit[1:])
+            try:
+                nextBitlength = int(cb_array[i+1][1:]) # the bit length of the next character
+            except IndexError:
+                nextBitlength = bitlength
+            ans["{0:b}".format(code)] = char
+            code = (code + 1) << (nextBitlength - bitlength)
+        return ans
+
 
     @staticmethod
     def convert_b64_to_bits(num_bits : int,
@@ -57,4 +73,15 @@ class HuffmanQRDecompressor(BaseQRDecompressor):
     @staticmethod
     def convert_bits_to_string(codebook : dict[str, str],
                                bit_string : str) -> str:
-        pass
+        length = 0
+        ans = ""
+        while len(bit_string) > 0:
+            if len(bit_string) < length:
+                raise ValueError(f"Bit string {bit_string!r} failed to decompress")
+            while len(bit_string) >= length:
+                length += 1
+                if bit_string[:length] in codebook:
+                   ans += codebook[bit_string[:length]]
+                   bit_string = bit_string[length:]
+                   length = 0
+        return ans
