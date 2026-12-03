@@ -27,14 +27,14 @@ class NormalQRDecompressor:
         if not separator:
             raise ValueError("Field separator not found in QR string?")
 
-        output = self._decode_fields(
+        output = self.decode_fields(
             generic_fields, schema["generic_fields"], field_separator
         )
         if output["schemaVersion"] != schema["schema"]:
             raise ValueError(f"Unsupported QR schema version {output['schemaVersion']}")
 
         output.update(
-            self._decode_fields(payload, schema[self.OBJECTIVE_FIELDS if kind == "O" else self.SUBJECTIVE_FIELDS], field_separator)
+            self.decode_fields(payload, schema[self.OBJECTIVE_FIELDS if kind == "O" else self.SUBJECTIVE_FIELDS], field_separator)
         )
         return output
 
@@ -45,7 +45,7 @@ class NormalQRDecompressor:
     Returns dictionary with key as field name and value as decompressed data.
     """
     @staticmethod
-    def _decode_fields(section : str, fields : dict, separator: str):
+    def decode_fields(section : str, fields : dict, separator: str):
         fields_by_marker = {field["marker"]: field for field in fields}
         output = {}
         for token in section.split(separator):

@@ -1,4 +1,4 @@
-from QR.compressors import NormalQRDecompressor
+from QR.compressors.NormalQRDecompressor import NormalQRDecompressor
 from QR.compressors.BaseQRDecompressor import BaseQRDecompressor
 
 """
@@ -18,17 +18,14 @@ Therefore, steps to be taken:
 """
 class HuffmanQRDecompressor(BaseQRDecompressor):
 
-    def HuffmanQRDecompressor(self,
-                              normal_decompressor: NormalQRDecompressor,
-                              schema: dict
-                              ):
+    def __init__(self, schema: dict):
         self.schema = schema
-        self.decompressor = normal_decompressor
+        self.decompressor = NormalQRDecompressor(schema)
 
     """
     Returns dictionary with key as field name and value as decompressed data.
     """
-    def huffman_decompress(self, qr_string: str) -> dict:
+    def decompress(self, qr_string: str):
         schema = self.schema
         field_separator = schema["field_separator"]
 
@@ -36,35 +33,33 @@ class HuffmanQRDecompressor(BaseQRDecompressor):
             raise ValueError("Missing QR data section.")
         generic_data, codebook_string, num_bits, b64_string = qr_string.split(field_separator)
 
+        codebook = self.reconstruct_codebook(codebook_string)
+        bit_string = self.convert_b64_to_bits(int(num_bits), b64_string)
+        return self.decompressor.decompress(generic_data +
+                          schema["section_separator"] +
+                          self.convert_bits_to_string(codebook, bit_string)
+                          )
 
-        # generic_fields, separator, kind = header.rpartition(field_separator)  # rpartition splits at last occurrence
-        # if not separator:
-        #     raise ValueError("Field separator not found in QR string?")
-        #
-        # output = self._decode_fields(
-        #     generic_fields, schema["generic_fields"], field_separator
-        # )
-        # if output["schemaVersion"] != schema["schema"]:
-        #     raise ValueError(f"Unsupported QR schema version {output['schemaVersion']}")
-        #
-        # output.update(
-        #     self._decode_fields(payload, schema[self.OBJECTIVE_FIELDS if kind == "O" else self.SUBJECTIVE_FIELDS],
-        #                         field_separator)
-        # )
+    def generic_extract(self, generic_data : str) -> str:
+        schema = self.schema
 
-    def generic_extract(self, qr_string):
+        output = self.decompressor.decode_fields(
+            generic_data, schema["generic_fields"], schema["field_separator"]
+        )
+        if output["schemaVersion"] != schema["schema"]:
+            raise ValueError(f"Unsupported QR schema version {output['schemaVersion']}")
+        return output
+
+    @staticmethod
+    def reconstruct_codebook(codebook_string : str) -> dict[str, str]:
         pass
 
-    def reconstruct_codebook(self,
-                             codebook_string : str) -> dict[str, str]:
-        pass
-
-    def convert_b64_to_bits(self,
-                            num_bits : int,
+    @staticmethod
+    def convert_b64_to_bits(num_bits : int,
                             b64_string : str) -> str:
         pass
 
-    def convert_bits_to_string(self,
-                               codebook : dict[str, str],
+    @staticmethod
+    def convert_bits_to_string(codebook : dict[str, str],
                                bit_string : str) -> str:
         pass
