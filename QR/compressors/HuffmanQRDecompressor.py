@@ -1,3 +1,5 @@
+import base64
+
 from QR.compressors.NormalQRDecompressor import NormalQRDecompressor
 from QR.compressors.BaseQRDecompressor import BaseQRDecompressor
 
@@ -11,10 +13,10 @@ There are 4 sections to each Huffman QR string:
 4. Base-64 string encoding the original message 
 
 Therefore, steps to be taken:
-1. Use normal compressor to get the generic data
-2. Reconstruct HM codebook with 2nd section
-3. Convert base-64 string into bits
-4. Convert bits into original string with codebook 
+1. Reconstruct HM codebook with 2nd section
+2. Convert base-64 string into bits
+3. Convert bits into original string with codebook 
+4. Feed generic data + original string into normal compressor
 """
 class HuffmanQRDecompressor(BaseQRDecompressor):
 
@@ -31,24 +33,16 @@ class HuffmanQRDecompressor(BaseQRDecompressor):
 
         if field_separator not in qr_string:
             raise ValueError("Missing QR data section.")
-        generic_data, codebook_string, num_bits, b64_string = qr_string.split(field_separator)
 
+        generic_data, codebook_string, num_bits, b64_string = qr_string.split(field_separator)
         codebook = self.reconstruct_codebook(codebook_string)
         bit_string = self.convert_b64_to_bits(int(num_bits), b64_string)
+        original_string = self.convert_bits_to_string(codebook, bit_string)
+
         return self.decompressor.decompress(generic_data +
                           schema["section_separator"] +
-                          self.convert_bits_to_string(codebook, bit_string)
+                          original_string
                           )
-
-    def generic_extract(self, generic_data : str) -> str:
-        schema = self.schema
-
-        output = self.decompressor.decode_fields(
-            generic_data, schema["generic_fields"], schema["field_separator"]
-        )
-        if output["schemaVersion"] != schema["schema"]:
-            raise ValueError(f"Unsupported QR schema version {output['schemaVersion']}")
-        return output
 
     @staticmethod
     def reconstruct_codebook(codebook_string : str) -> dict[str, str]:
@@ -57,7 +51,8 @@ class HuffmanQRDecompressor(BaseQRDecompressor):
     @staticmethod
     def convert_b64_to_bits(num_bits : int,
                             b64_string : str) -> str:
-        pass
+        decoded = base64.urlsafe_b64decode(b64_string)
+        return "".join(["{:08b}".format(x) for x in decoded])[:num_bits]
 
     @staticmethod
     def convert_bits_to_string(codebook : dict[str, str],
