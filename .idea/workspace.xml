@@ -3,8 +3,9 @@
   <component name="ChangeListManager">
     <list default="true" id="0e7d20e7-4d3a-4908-acfc-e0e0517f2c58" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/QR/tests/full/full_huffman_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/QR/tests/full/full_huffman_test.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/csv/subj_data.csv" beforeDir="false" afterPath="$PROJECT_DIR$/csv/subj_data.csv" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/QR/compressors/HuffmanQRDecompressor.py" beforeDir="false" afterPath="$PROJECT_DIR$/QR/compressors/HuffmanQRDecompressor.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/QR/compressors/NormalQRDecompressor.py" beforeDir="false" afterPath="$PROJECT_DIR$/QR/compressors/NormalQRDecompressor.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/QR/tests/unit/normal_compress_test.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
