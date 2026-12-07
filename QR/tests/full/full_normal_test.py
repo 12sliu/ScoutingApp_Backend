@@ -12,9 +12,6 @@ def test_run():
         "A5|B1321|DTest|C1|EN|O/Q2|W33|E2|R1|T0|Y1|U34.2"
     ]
     output = multiple_qr_decompress(arr, SCHEMA)
-    if len(output["sub"]) != 0:
-        csv_subj(output["sub"])
-    if len(output["obj"]) != 0:
-        csv_obj(output["obj"])
+    print(output)
 
 test_run()

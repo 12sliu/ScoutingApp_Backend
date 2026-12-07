@@ -2,6 +2,7 @@ import sys
 from datetime import time
 
 from QR.compressors.BaseQRDecompressor import BaseQRDecompressor
+from QR.compressors.HuffmanQRDecompressor import HuffmanQRDecompressor
 # from QR.compressors.HuffmanQRDecompressor import HuffmanQRDecompressor
 from QR.compressors.NormalQRDecompressor import NormalQRDecompressor
 
@@ -37,13 +38,13 @@ def multiple_qr_decompress(qr_codes, schema):
     def individual_qr_decompress(string):
         split_string = string.split(schema["section_separator"])
         compressor : BaseQRDecompressor
-        compressor = NormalQRDecompressor(schema)
-        # if compressorTypeIndicator == "N":
-        #     compressor = NormalQRDecompressor(schema)
-        # elif compressorTypeIndicator == "H":
-        #     compressor = HuffmanQRDecompressor(schema)
-        # else:
-        #     raise Exception # FAAH
+        compressorTypeIndicator = split_string[0][-3]
+        if compressorTypeIndicator == "N":
+            compressor = NormalQRDecompressor(schema)
+        elif compressorTypeIndicator == "H":
+            compressor = HuffmanQRDecompressor(schema)
+        else:
+            raise ValueError("QR string does not indicate compression type?") # FAAH
         return compressor.decompress(string), split_string[0].split(schema["field_separator"])[5]
 
     for code in qr_codes:

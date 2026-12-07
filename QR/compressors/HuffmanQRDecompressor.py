@@ -1,4 +1,6 @@
 import base64
+from filecmp import cmp
+from functools import cmp_to_key
 
 from QR.compressors.NormalQRDecompressor import NormalQRDecompressor
 from QR.compressors.BaseQRDecompressor import BaseQRDecompressor
@@ -30,21 +32,22 @@ class HuffmanQRDecompressor(BaseQRDecompressor):
     def decompress(self, qr_string: str):
         schema = self.schema
         field_separator = schema["field_separator"]
+        section_separator = schema["section_separator"]
 
-        if field_separator not in qr_string:
+        if field_separator not in qr_string or section_separator not in qr_string:
             raise ValueError("Missing QR data section.")
 
-        generic_data, codebook_string, num_bits, b64_string = qr_string.split(field_separator)
-        codebook = self.reconstruct_codebook(codebook_string)
+        generic_data, codebook_string, num_bits, b64_string = qr_string.split(section_separator)
+        codebook = self.reconstruct_codebook(codebook_string, field_separator)
         bit_string = self.convert_b64_to_bits(int(num_bits), b64_string)
         original_string = self.convert_bits_to_string(codebook, bit_string)
 
         print(generic_data +
-                          schema["section_separator"] +
+                          section_separator +
                           original_string)
 
         return self.decompressor.decompress(generic_data +
-                          schema["section_separator"] +
+                          section_separator +
                           original_string
                           )
 
@@ -53,13 +56,28 @@ class HuffmanQRDecompressor(BaseQRDecompressor):
         ans = {}
         code = 0
         cb_array : list[str] = codebook_string.split(field_separator)
+        del cb_array[-1]
+        count = -99
+        temp = ""
         for i, charbit in enumerate(cb_array):
-            char, bitlength = charbit[0], int(charbit[1:])
+            if charbit == "":
+                temp = field_separator + str(cb_array[i+1])
+                count = i
+        if count != -99:
+            del cb_array[count:count+2]
+            cb_array.insert(count, temp)
+        cb_array = sorted(map(lambda i: (i[0], int(i[1:])), cb_array),
+               key=cmp_to_key(lambda item1, item2:
+               (item1[1] - item2[1] if item1[1] - item2[1] != 0 else item1[0] > item2[0])))
+        for i, charbit in enumerate(cb_array):
+            char, bitlength = charbit[0], int(charbit[1])
             try:
-                nextBitlength = int(cb_array[i+1][1:]) # the bit length of the next character
+                nextBitlength = int(cb_array[i+1][1]) # the bit length of the next character
             except IndexError:
                 nextBitlength = bitlength
-            ans["{0:b}".format(code)] = char
+            binary_code = "{0:b}".format(code)
+            binary_code = "0" * max((bitlength - len(binary_code)), 0) + binary_code
+            ans[binary_code] = char
             code = (code + 1) << (nextBitlength - bitlength)
         return ans
 
